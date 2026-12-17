@@ -1,0 +1,165 @@
+[
+  {
+    "id": 1,
+    "question": "Find the top 5 customers by total sales.",
+    "db_id": "sales_db",
+    "difficulty": "medium",
+    "tags": [
+      "aggregation",
+      "top-k"
+    ],
+    "order_sensitive": true,
+    "reference_sql": "SELECT customer_id, SUM(amount) AS total_sales FROM orders GROUP BY customer_id ORDER BY total_sales DESC LIMIT 5",
+    "expected_result": {
+      "columns": [
+        "customer_id",
+        "total_sales"
+      ],
+      "rows": [
+        [
+          6,
+          11600.0
+        ],
+        [
+          1,
+          9300.0
+        ],
+        [
+          2,
+          7600.0
+        ],
+        [
+          5,
+          7400.0
+        ],
+        [
+          3,
+          3600.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "question": "List each customer name and their total completed order amount, ordered from highest to lowest.",
+    "db_id": "sales_db",
+    "difficulty": "medium",
+    "tags": [
+      "join",
+      "filter",
+      "aggregation"
+    ],
+    "order_sensitive": true,
+    "reference_sql": "SELECT c.name, SUM(o.amount) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'completed' GROUP BY c.customer_id, c.name ORDER BY total_spent DESC",
+    "expected_result": {
+      "columns": [
+        "name",
+        "total_spent"
+      ],
+      "rows": [
+        [
+          "Stark Industries",
+          11600.0
+        ],
+        [
+          "Acme Corp",
+          9300.0
+        ],
+        [
+          "Globex Inc",
+          7600.0
+        ],
+        [
+          "Umbrella Tech",
+          7400.0
+        ],
+        [
+          "Soylent Labs",
+          3600.0
+        ],
+        [
+          "Initech",
+          2100.0
+        ],
+        [
+          "Wayne Retail",
+          1050.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "question": "How many orders are in each status?",
+    "db_id": "sales_db",
+    "difficulty": "easy",
+    "tags": [
+      "group-by",
+      "count"
+    ],
+    "order_sensitive": false,
+    "reference_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status",
+    "expected_result": {
+      "columns": [
+        "status",
+        "order_count"
+      ],
+      "rows": [
+        [
+          "cancelled",
+          1
+        ],
+        [
+          "completed",
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "question": "Which product category generated the highest total revenue from completed orders?",
+    "db_id": "sales_db",
+    "difficulty": "hard",
+    "tags": [
+      "join",
+      "aggregation"
+    ],
+    "order_sensitive": false,
+    "reference_sql": "SELECT p.category, SUM(o.amount) AS revenue FROM products p JOIN orders o ON p.product_id = o.product_id WHERE o.status = 'completed' GROUP BY p.category ORDER BY revenue DESC LIMIT 1",
+    "expected_result": {
+      "columns": [
+        "category",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "Infrastructure",
+          22500.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "question": "Find the average order amount for Enterprise customers.",
+    "db_id": "sales_db",
+    "difficulty": "medium",
+    "tags": [
+      "join",
+      "avg"
+    ],
+    "order_sensitive": false,
+    "reference_sql": "SELECT AVG(o.amount) AS avg_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE c.segment = 'Enterprise'",
+    "expected_result": {
+      "columns": [
+        "avg_amount"
+      ],
+      "rows": [
+        [
+          4487.5
+        ]
+      ]
+    }
+  }
+]
